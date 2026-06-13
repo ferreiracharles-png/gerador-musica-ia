@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 SuaHistória em Música — IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --grad: linear-gradient(135deg, #1a0533 0%, #2d1b69 40%, #11375a 100%);
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --purple: #c084fc;
+    --indigo: #818cf8;
+    --pink: #f9a8d4;
+    --text: rgba(255,255,255,0.88);
+    --muted: rgba(255,255,255,0.45);
+    --radius: 16px;
+    --transition: all 0.2s ease;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--grad); min-height: 100vh; color: var(--text); }
+
+  header { background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border-bottom: 1px solid var(--card-border); padding: 20px 24px; text-align: center; }
+  header .icon { font-size: 36px; margin-bottom: 4px; }
+  header h1 { font-size: 26px; font-weight: 800; background: linear-gradient(90deg, var(--pink), var(--purple), var(--indigo)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 24px 16px 40px; }
+  .section-label { font-size: 15px; font-weight: 600; color: var(--text); display: block; margin-bottom: 10px; }
+  .section-hint { color: var(--muted); font-size: 13px; margin-bottom: 10px; line-height: 1.5; }
+  .section { margin-bottom: 24px; }
+
+  textarea, input[type="text"] {
+    width: 100%; background: var(--card-bg); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius); padding: 14px 16px; color: white; font-size: 14px;
+    font-family: inherit; line-height: 1.6; outline: none; transition: border-color 0.2s;
+  }
+  textarea { min-height: 140px; resize: vertical; }
+  textarea:focus, input:focus { border-color: var(--purple); }
+  textarea::placeholder, input::placeholder { color: rgba(255,255,255,0.28); }
+  .char-count { text-align: right; color: rgba(255,255,255,0.25); font-size: 12px; margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  .sel-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: var(--transition); text-align: left; }
+  .sel-card:hover { border-color: rgba(192,132,252,0.4); background: rgba(255,255,255,0.09); }
+  .sel-card.active { background: linear-gradient(135deg, rgba(192,132,252,0.25), rgba(129,140,248,0.25)); border-color: rgba(192,132,252,0.7); }
+  .sel-card .emoji { font-size: 20px; margin-bottom: 4px; }
+  .sel-card .card-title { font-size: 13px; font-weight: 600; color: white; margin-bottom: 2px; }
+  .sel-card .card-desc { font-size: 11px; color: var(--muted); }
+
+  .tom-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 10px 8px; cursor: pointer; transition: var(--transition); text-align: center; }
+  .tom-card:hover { border-color: rgba(249,168,212,0.4); }
+  .tom-card.active { background: linear-gradient(135deg, rgba(249,168,212,0.25), rgba(192,132,252,0.25)); border-color: rgba(249,168,212,0.7); }
+  .tom-card .emoji { font-size: 22px; }
+  .tom-card .card-title { font-size: 11px; font-weight: 600; color: white; margin-top: 4px; }
+
+  .btn-main { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--purple), var(--indigo)); border: none; border-radius: var(--radius); color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: var(--transition); font-family: inherit; }
+  .btn-main:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-main:disabled { background: rgba(255,255,255,0.1); cursor: not-allowed; transform: none; opacity: 1; }
+
+  .result-title-card { background: linear-gradient(135deg, rgba(192,132,252,0.2), rgba(129,140,248,0.2)); border: 1.5px solid rgba(192,132,252,0.4); border-radius: 20px; padding: 24px; text-align: center; margin-bottom: 20px; }
+  .result-title-card .big-icon { font-size: 40px; margin-bottom: 8px; }
+  .result-title-card h2 { font-size: 24px; font-weight: 800; color: white; }
+  .result-title-card .subtitle { color: var(--muted); font-size: 14px; font-style: italic; margin-top: 8px; }
+  .tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .tag { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 4px 12px; color: rgba(255,255,255,0.7); font-size: 12px; }
+
+  .letra-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .letra-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .letra-header h3 { font-size: 16px; font-weight: 700; color: white; }
+  .secao-label { color: rgba(192,132,252,0.9); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; margin-top: 0; }
+  .secao-label span { color: rgba(255,255,255,0.3); font-weight: 400; }
+  .linha-letra { color: rgba(255,255,255,0.85); font-size: 14px; line-height: 1.8; }
+  .secao { margin-bottom: 16px; }
+
+  .desc-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .desc-card h3 { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+  .desc-card p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+  .suno-card { background: linear-gradient(135deg, rgba(249,168,212,0.1), rgba(192,132,252,0.1)); border: 1.5px solid rgba(249,168,212,0.3); border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+  .suno-card h3 { font-size: 15px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .suno-card .hint { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .prompt-box { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px 14px; font-family: monospace; font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.5; margin-bottom: 12px; word-break: break-word; }
+  .suno-btns { display: flex; gap: 10px; }
+  .btn-copy { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 10px; color: white; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 600; transition: var(--transition); }
+  .btn-copy:hover { background: rgba(255,255,255,0.15); }
+  .btn-copy.copied { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.4); }
+  .btn-suno { flex: 1; background: linear-gradient(135deg, var(--purple), var(--indigo)); border: none; border-radius: 10px; padding: 10px; color: white; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .instrucoes { margin-top: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px 12px; }
+  .instrucoes p { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+  .instrucoes strong { color: rgba(255,255,255,0.6); }
+
+  .result-footer { display: flex; gap: 10px; }
+  .btn-novo { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 14px; color: rgba(255,255,255,0.7); font-size: 14px; cursor: pointer; font-family: inherit; font-weight: 600; }
+  .btn-enviar { flex: 2; background: linear-gradient(135deg, var(--purple), var(--indigo)); border: none; border-radius: 14px; padding: 14px; color: white; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .footer-credit { text-align: center; color: rgba(255,255,255,0.2); font-size: 11px; margin-top: 16px; }
+
+  #loading-overlay { display: none; position: fixed; inset: 0; background: rgba(26,5,51,0.85); backdrop-filter: blur(8px); z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  #loading-overlay.show { display: flex; }
+  .spinner { width: 56px; height: 56px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: white; font-size: 16px; font-weight: 600; }
+  .loading-sub { color: var(--muted); font-size: 13px; }
+  .hidden { display: none; }
+
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } .grid-3 { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🎵</div>
+  <h1>SuaHistória em Música</h1>
+  <p>Transforme momentos reais em músicas únicas com Inteligência Artificial</p>
+</header>
+
+<div class="container">
+  <div id="form-section">
+
+    <div class="section">
+      <label class="section-label">📖 Conta sua história</label>
+      <p class="section-hint">Quanto mais detalhes, mais personalizada e emocionante fica a música. Conta como vocês se conheceram, momentos especiais, sentimentos, lugares…</p>
+      <textarea id="historia" placeholder="Ex: Nos conhecemos numa festa de aniversário em dezembro de 2022. Ela estava de vestido azul e quando nossos olhos se cruzaram eu soube que era especial…" oninput="document.getElementById('char-count').textContent = this.value.length + ' caracteres'; checkReady();"></textarea>
+      <div class="char-count" id="char-count">0 caracteres</div>
+    </div>
+
+    <div class="section">
+      <label class="section-label">💌 Nome(s) a incluir <span style="color:rgba(255,255,255,0.35);font-weight:400">(opcional)</span></label>
+      <input type="text" id="nomes" placeholder="Ex: Ana, Pedro e Ana, Minha Flor…">
+    </div>
+
+    <div class="section">
+      <label class="section-label">🎸 Escolha o ritmo</label>
+      <div class="grid-2" id="estilos-grid"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-label">💭 Tom da música</label>
+      <div class="grid-3" id="tons-grid"></div>
+    </div>
+
+    <button class="btn-main" id="btn-gerar" onclick="gerarMusica()" disabled>
+      🎵 Gerar Minha Música
+    </button>
+  </div>
+
+  <div id="resultado-section" class="hidden"></div>
+</div>
+
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">✨ Compondo sua música...</div>
+  <div class="loading-sub">A IA está criando algo único para você 🎼</div>
+</div>
+
+<script>
+const ESTILOS = [
+  { id:"sertanejo", label:"Sertanejo Universitário", emoji:"🤠", desc:"Romântico, moderno, viola e violão" },
+  { id:"pagode",    label:"Pagode",                  emoji:"🥁", desc:"Gostoso, batucado, amor e saudade" },
+  { id:"mpb",       label:"MPB",                     emoji:"🎸", desc:"Poético, sofisticado, letras profundas" },
+  { id:"pop",       label:"Pop Brasileiro",           emoji:"🎤", desc:"Dançante, moderno, refrão gruento" },
+  { id:"forro",     label:"Forró",                   emoji:"🪗", desc:"Animado, dançante, nordestino" },
+  { id:"romantico", label:"Romântico / Balada",      emoji:"💑", desc:"Suave, emocionante, piano e cordas" },
+  { id:"funk",      label:"Funk Melody",             emoji:"🔊", desc:"Batida forte, letra de amor moderna" },
+  { id:"samba",     label:"Samba",                   emoji:"🎭", desc:"Raiz brasileira, ginga e emoção" },
+];
+const TONS = [
+  { id:"romantico",     label:"Romântico",        emoji:"❤️" },
+  { id:"saudoso",       label:"Saudoso",          emoji:"😢" },
+  { id:"alegre",        label:"Alegre / Festivo", emoji:"🎉" },
+  { id:"apaixonado",    label:"Apaixonado",       emoji:"🔥" },
+  { id:"reconciliacao", label:"Reconciliação",    emoji:"🕊️" },
+  { id:"homenagem",     label:"Homenagem",        emoji:"🌟" },
+];
+
+let estiloSel = null, tomSel = null;
+
+const estilosGrid = document.getElementById('estilos-grid');
+ESTILOS.forEach(e => {
+  const div = document.createElement('div');
+  div.className = 'sel-card';
+  div.innerHTML = `<div class="emoji">${e.emoji}</div><div class="card-title">${e.label}</div><div class="card-desc">${e.desc}</div>`;
+  div.onclick = () => {
+    document.querySelectorAll('#estilos-grid .sel-card').forEach(c => c.classList.remove('active'));
+    div.classList.add('active'); estiloSel = e.id; checkReady();
+  };
+  estilosGrid.appendChild(div);
+});
+
+const tonsGrid = document.getElementById('tons-grid');
+TONS.forEach(t => {
+  const div = document.createElement('div');
+  div.className = 'tom-card';
+  div.innerHTML = `<div class="emoji">${t.emoji}</div><div class="card-title">${t.label}</div>`;
+  div.onclick = () => {
+    document.querySelectorAll('#tons-grid .tom-card').forEach(c => c.classList.remove('active'));
+    div.classList.add('active'); tomSel = t.id; checkReady();
+  };
+  tonsGrid.appendChild(div);
+});
+
+function checkReady() {
+  const hist = document.getElementById('historia').value.trim();
+  document.getElementById('btn-gerar').disabled = !(hist && estiloSel && tomSel);
+}
+
+async function gerarMusica() {
+  const historia = document.getElementById('historia').value.trim();
+  const nomes    = document.getElementById('nomes').value.trim();
+  if (!historia || !estiloSel || !tomSel) return;
+
+  const estilo = ESTILOS.find(e => e.id === estiloSel);
+  const tom    = TONS.find(t => t.id === tomSel);
+
+  document.getElementById('loading-overlay').classList.add('show');
+
+  const prompt = `Você é um compositor brasileiro profissional especialista em ${estilo.label}.
+
+MISSÃO: Criar uma música ORIGINAL e EMOCIONANTE baseada na história real abaixo.
+
+HISTÓRIA/SITUAÇÃO:
+${historia}
+
+${nomes ? `NOME(S) A INCLUIR NA MÚSICA: ${nomes}` : ''}
+
+ESTILO MUSICAL: ${estilo.label} — ${estilo.desc}
+TOM/SENTIMENTO: ${tom.label}
+
+INSTRUÇÕES:
+- Estrutura: Verso 1, Pré-Refrão, Refrão, Verso 2, Ponte
+- Use rimas naturais e fluidas (não forçadas)
+- O refrão deve ser MEMORÁVEL e fácil de cantar
+- Inclua detalhes específicos da história
+- Linguagem natural brasileira
+- ${nomes ? `Use os nomes "${nomes}" naturalmente` : 'Use pronomes e referências emocionais'}
+- Cada seção: 4 linhas
+
+RESPONDA APENAS JSON PURO (sem markdown, sem texto fora):
+{
+  "titulo": "Título criativo",
+  "subtitulo": "Tagline emocional curta",
+  "letra": {
+    "verso1": ["l1","l2","l3","l4"],
+    "pre_refrao": ["l1","l2"],
+    "refrao": ["l1","l2","l3","l4"],
+    "verso2": ["l1","l2","l3","l4"],
+    "ponte": ["l1","l2","l3","l4"]
+  },
+  "descricao_musical": "Como seria: instrumentos, andamento, clima (2-3 frases)",
+  "prompt_suno": "Prompt em inglês para Suno AI (estilo, mood, instruments — máx 200 chars)"
+}`;
+
+  try {
+    // Chama o proxy local do Netlify — sem CORS, sem expor a API key
+    const res = await fetch('/api/musica', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: prompt }] })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const text = data.content[0].text;
+    const clean = text.replace(/```json|```/g, '').trim();
+    const r = JSON.parse(clean);
+    renderResultado(r, estilo, tom);
+  } catch(err) {
+    console.error(err);
+    alert('Erro ao gerar música: ' + err.message);
+  } finally {
+    document.getElementById('loading-overlay').classList.remove('show');
+  }
+}
+
+function renderResultado(r, estilo, tom) {
+  document.getElementById('form-section').classList.add('hidden');
+  const sec = document.getElementById('resultado-section');
+  sec.classList.remove('hidden');
+
+  const letraCompleta = `🎵 ${r.titulo}\n${r.subtitulo}\n\n[Verso 1]\n${r.letra.verso1.join('\n')}\n\n[Pré-Refrão]\n${r.letra.pre_refrao.join('\n')}\n\n[Refrão]\n${r.letra.refrao.join('\n')}\n${r.letra.refrao.join('\n')}\n\n[Verso 2]\n${r.letra.verso2.join('\n')}\n\n[Pré-Refrão]\n${r.letra.pre_refrao.join('\n')}\n\n[Refrão]\n${r.letra.refrao.join('\n')}\n${r.letra.refrao.join('\n')}\n\n[Ponte]\n${r.letra.ponte.join('\n')}\n\n[Refrão Final]\n${r.letra.refrao.join('\n')}\n${r.letra.refrao.join('\n')}`;
+
+  const secoes = [
+    { key:'verso1',     label:'Verso 1',    rep:false },
+    { key:'pre_refrao', label:'Pré-Refrão', rep:false },
+    { key:'refrao',     label:'Refrão',     rep:true  },
+    { key:'verso2',     label:'Verso 2',    rep:false },
+    { key:'ponte',      label:'Ponte',      rep:false },
+  ];
+
+  // Salva globalmente para uso nos botões
+  window._letraAtual = letraCompleta;
+  window._sunoAtual  = r.prompt_suno;
+
+  const letraHTML = secoes.map(s => `
+    <div class="secao">
+      <p class="secao-label">[${s.label}]${s.rep ? ' <span>— repete 2x</span>' : ''}</p>
+      ${r.letra[s.key].map(l => `<p class="linha-letra">${escHtml(l)}</p>`).join('')}
+    </div>`).join('');
+
+  sec.innerHTML = `
+    <div class="result-title-card">
+      <div class="big-icon">🎵</div>
+      <h2>${escHtml(r.titulo)}</h2>
+      <p class="subtitle">${escHtml(r.subtitulo)}</p>
+      <div class="tags">
+        <span class="tag">${estilo.emoji} ${estilo.label}</span>
+        <span class="tag">${tom.emoji} ${tom.label}</span>
+      </div>
+    </div>
+
+    <div class="letra-card">
+      <div class="letra-header">
+        <h3>📝 Letra da Música</h3>
+        <button class="btn-copy" id="btn-copiar-letra" onclick="copiar('letra')">📋 Copiar tudo</button>
+      </div>
+      ${letraHTML}
+    </div>
+
+    <div class="desc-card">
+      <h3>🎼 Como soa essa música</h3>
+      <p>${escHtml(r.descricao_musical)}</p>
+    </div>
+
+    <div class="suno-card">
+      <h3>🎧 Gerar o Áudio Gratuitamente</h3>
+      <p class="hint">Use o Suno AI para transformar essa letra em música real com voz e instrumentos</p>
+      <div class="prompt-box">${escHtml(r.prompt_suno)}</div>
+      <div class="suno-btns">
+        <button class="btn-copy" id="btn-copiar-suno" onclick="copiar('suno')">📋 Copiar Prompt</button>
+        <a href="https://suno.com/create" target="_blank" class="btn-suno">🎵 Abrir Suno AI</a>
+      </div>
+      <div class="instrucoes">
+        <p><strong>Como usar:</strong> Abra o Suno AI → clique em "Create" → cole a <strong>letra completa</strong> em "Lyrics" → cole o <strong>prompt</strong> em "Style of Music" → clique em "Create" e aguarde!</p>
+      </div>
+    </div>
+
+    <div class="result-footer">
+      <button class="btn-novo" onclick="novaMusica()">← Nova música</button>
+      <button class="btn-enviar" id="btn-enviar-final" onclick="copiar('final')">📤 Copiar letra para enviar</button>
+    </div>
+    <p class="footer-credit">💜 Feito com IA — cada música é única e especial</p>
+  `;
+}
+
+function escHtml(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function copiar(tipo) {
+  const texto = tipo === 'suno' ? window._sunoAtual : window._letraAtual;
+  navigator.clipboard.writeText(texto).then(() => {
+    const ids = { letra:'btn-copiar-letra', suno:'btn-copiar-suno', final:'btn-enviar-final' };
+    const btn = document.getElementById(ids[tipo]);
+    if (!btn) return;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copiado!'; btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function novaMusica() {
+  document.getElementById('resultado-section').classList.add('hidden');
+  document.getElementById('resultado-section').innerHTML = '';
+  document.getElementById('form-section').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
