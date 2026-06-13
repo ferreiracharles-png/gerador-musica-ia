@@ -30,6 +30,15 @@ exports.handler = async function (event) {
 
     const data = await response.json();
 
+    // Se a API retornou erro (ex: saldo zerado, key inválida), repassa o erro
+    if (!response.ok || data.error) {
+      return {
+        statusCode: response.status,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        body: JSON.stringify({ error: data.error?.message || 'Erro na API Anthropic', detalhes: data }),
+      };
+    }
+
     return {
       statusCode: 200,
       headers: {
@@ -41,6 +50,7 @@ exports.handler = async function (event) {
   } catch (err) {
     return {
       statusCode: 500,
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
       body: JSON.stringify({ error: err.message }),
     };
   }
